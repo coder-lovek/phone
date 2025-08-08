@@ -1,11 +1,22 @@
 const User = require('../models/userModel');
 const bcrypt = require('bcrypt');
+const { validationResult } = require('express-validator');
 
 const userRegister = async (req, res) => {
     try {
+        const errors = validationResult(req);
+
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                success: false,
+                msg: "errors",
+                errors:errors.array()
+            });
+
+        }
         const { name, email, mobile, password } = req.body;
 
-        const isExists = await User.findOne({ email }); 
+        const isExists = await User.findOne({ email });
 
         if (isExists) {
             return res.status(400).json({
@@ -21,7 +32,7 @@ const userRegister = async (req, res) => {
             email,
             mobile,
             password: hashPassword,
-            image: 'images/' + req.file.filename 
+            image: 'images/' + req.file.filename
         });
 
         const userData = await user.save();
@@ -32,7 +43,7 @@ const userRegister = async (req, res) => {
             user: userData
         });
 
-    } catch (error) { 
+    } catch (error) {
         return res.status(400).json({
             success: false,
             msg: error.message
