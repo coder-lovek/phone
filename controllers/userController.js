@@ -80,7 +80,59 @@ const mailVerification = async (req, res) => {
     }
 };
 
+const sendMailVerification = async (req, res) => {
+    try {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                success: false,
+                msg: "Email is not valid",
+                errors: errors.array()
+            });
+        }
+
+        const { email } = req.body;
+        const userData = await User.findOne({ email });
+
+        if (!userData) {
+            return res.status(400).json({
+                success: false,
+                msg: "Email doesn't exist",
+            });
+        }
+
+        if (userData.is_verified == 1) {
+            return res.status(200).json({
+                success: true,
+                msg: userData.email + " already verified",
+            });
+        }
+
+        const CLIENT_URL = process.env.CLIENT_URL || "http://127.0.0.1:3000";
+        const msg = `
+            <p>Thank you for registering ${userData.name}</p>  
+            <a style="background:blue;color:white;padding:10px 20px;text-decoration:none;border-radius:5px;" 
+               href="${CLIENT_URL}/mail-verification?id=${userData.id}">
+               Verify Email
+            </a>
+        `;
+
+        await mailer.sendMail(userData.email, 'Mail verification', msg);
+
+        return res.status(200).json({
+            success: true,
+            msg: 'Please check your email for verification link.',
+        });
+    } catch (error) {
+        return res.status(400).json({
+            success: false,
+            msg: error.message,
+        });
+    }
+};
+
 module.exports = {
     userRegister,
-    mailVerification
+    mailVerification,
+    sendMailVerification
 };

@@ -30,3 +30,10 @@ exports.registerValidator=[
 
     
 ]
+
+exports.sendMailVerificationValidator=[
+    check('email','Give a valid email').isEmail().normalizeEmail({
+        gmail_remove_dots:true
+    }),
+
+]
