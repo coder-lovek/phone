@@ -2,6 +2,8 @@ const User = require('../models/userModel');
 const bcrypt = require('bcrypt');
 const { validationResult } = require('express-validator');
 const mailer = require('../helpers/mailer');
+const randomstring=require('randomstring');
+const PasswordReset=require('../models/passwordReset');
 
 const userRegister = async (req, res) => {
     try {
@@ -131,8 +133,111 @@ const sendMailVerification = async (req, res) => {
     }
 };
 
+const forgotPassword = async (req, res) => {
+    try {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                success: false,
+                msg: "Email is not valid",
+                errors: errors.array()
+            });
+        }
+
+        const { email } = req.body;
+        const userData = await User.findOne({ email });
+
+        if (!userData) {
+            return res.status(400).json({
+                success: false,
+                msg: "Email doesn't exist",
+            });
+        }
+        const randomString=randomstring.generate();
+     
+        const msg='<p> Hi '+userData.name+',please click <a href="http://127.0.0.1:3000/reset-password?token='+randomString+'"> here to reset</a></p>'
+
+        await PasswordReset.deleteMany({user_id:userData._id})
+        const passwordReset=new PasswordReset({
+            user_id:userData._id,
+            token:randomString
+        })
+        await passwordReset.save()
+        mailer.sendMail(userData.email,'Reset password',msg)
+
+        return res.status(200).json({
+            success:true,
+            msg:'Link sent to reset'
+        })
+    } catch (error) {
+        return res.status(400).json({
+            success: false,
+            msg: error.message,
+        });
+    }
+
+}
+
+const resetPassword = async (req, res) => {
+    try {
+        if (!req.query.token) {
+            return res.status(404).render('404');
+        }
+
+        const resetData = await PasswordReset.findOne({ token: req.query.token });
+
+        if (!resetData) {
+            return res.status(404).render('404');
+        }
+
+        return res.render('reset-password', { resetData });
+
+    } catch (error) {
+        console.error("Reset password error:", error);
+        return res.status(500).render('404');
+    }
+};
+
+const updatePassword = async (req, res) => {
+  try {
+    const { user_id, password, c_password } = req.body;
+    const resetData = await PasswordReset.findOne({ user_id });
+
+    if (!resetData) {
+      return res.render("reset-password", { resetData: { user_id }, error: "Invalid reset request" });
+    }
+
+    if (password !== c_password) {
+      return res.render("reset-password", { resetData: { user_id }, error: "Passwords do not match" });
+    }
+    const hashedPassword=await bcrypt.hash(c_password,10);
+    await User.findByIdAndUpdate({_id:user_id},{
+        $set:{
+            password:hashedPassword
+        }
+    })
+    PasswordReset.deleteMany({user_id})
+    return res.redirect('/reset-success')
+  } catch (error) {
+    return res.render("404");
+  }
+};
+
+const resetSuccess=async(req,res)=>{
+    try{
+        return res.render('reset-success')
+
+    }catch(error){
+        return res.render('404')
+    }
+}
+
 module.exports = {
     userRegister,
     mailVerification,
-    sendMailVerification
+    sendMailVerification,
+    forgotPassword,
+    resetPassword,
+    updatePassword,
+    resetSuccess
 };

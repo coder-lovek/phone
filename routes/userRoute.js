@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
-const {registerValidator,sendMailVerificationValidator}=require('../helpers/validation')
+const {registerValidator,sendMailVerificationValidator,passwordResetValidator}=require('../helpers/validation')
 router.use(express.json());
 
 const path = require('path');
@@ -34,5 +34,6 @@ const upload = multer({
 
 router.post('/register', upload.single('image'),registerValidator, userController.userRegister)
 router.post('/send-mail-verification',sendMailVerificationValidator,userController.sendMailVerification)
+router.post('/forgot-password',passwordResetValidator,userController.forgotPassword)
 
 module.exports = router

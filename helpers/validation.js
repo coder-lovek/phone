@@ -37,3 +37,9 @@ exports.sendMailVerificationValidator=[
     }),
 
 ]
+exports.passwordResetValidator=[
+    check('email','Give a valid email').isEmail().normalizeEmail({
+        gmail_remove_dots:true
+    }),
+
+]
