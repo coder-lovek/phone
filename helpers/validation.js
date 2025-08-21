@@ -50,3 +50,10 @@ exports.loginValidator = [
     check('password', 'password is required').not().isEmpty(),
 
 ]
+exports.updateProfileValidator = [
+    check('name', 'Name is required').not().isEmpty(),
+    check('mobile', 'Give a valid phone number').isLength({
+        min: 10,
+        max: 10
+    }),
+]

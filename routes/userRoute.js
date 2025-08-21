@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
-const {registerValidator,sendMailVerificationValidator,passwordResetValidator,loginValidator}=require('../helpers/validation')
+const {registerValidator,sendMailVerificationValidator,passwordResetValidator,loginValidator,updateProfileValidator}=require('../helpers/validation')
 router.use(express.json());
 
 const path = require('path');
@@ -40,6 +40,6 @@ router.post('/forgot-password',passwordResetValidator,userController.forgotPassw
 router.post('/login',loginValidator,userController.loginUser)
 //auth routes
 router.get('/profile',auth,userController.userProfile)
-
+router.post('/update-profile',auth, upload.single('image'),updateProfileValidator,userController.updateProfile)
 
 module.exports = router

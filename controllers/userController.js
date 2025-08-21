@@ -6,6 +6,11 @@ const randomstring = require('randomstring');
 const PasswordReset = require('../models/passwordReset');
 const jwt = require('jsonwebtoken')
 
+const path=require('path')
+
+const {deleteFile}=require('../helpers/deleteFile');
+
+
 const userRegister = async (req, res) => {
     try {
         const errors = validationResult(req);
@@ -290,12 +295,53 @@ const loginUser = async (req, res) => {
 
 const userProfile = async (req, res) => {
     try {
-        const userData=req.user.user;
+        const userData = req.user.user;
         return res.status(200).json({
-            success:true,
-            msg:'user profile data',
-            data:userData
+            success: true,
+            msg: 'user profile data',
+            data: userData
         })
+
+    } catch (error) {
+        return res.status(400).json({
+            success: false,
+            msg: error.message,
+        });
+
+    }
+}
+const updateProfile = async (req, res) => {
+    try {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({
+                success: false,
+                msg: 'errors',
+                errors: errors.array()
+            })
+        }
+        const { name, mobile } = req.body;
+        const data = {
+            name,
+            mobile
+        }
+        const user_id= req.user.user._id;
+        if (req.file !== undefined) {
+            data.image = 'images/' + req.file.filename;
+            const oldUser=  await User.findOne({_id:user_id})
+
+            const oldFilePath=path.join(__dirname,'../public/'+oldUser.image);
+
+            deleteFile(oldFilePath)
+        }
+        const userData = await User.findByIdAndUpdate({ _id:user_id}, {
+            $set: data
+        },{new:true})
+        return res.status(400).json({
+            success: true,
+            msg: 'User updated success',
+            user:userData
+        });
 
     } catch (error) {
         return res.status(400).json({
@@ -315,5 +361,6 @@ module.exports = {
     updatePassword,
     resetSuccess,
     loginUser,
-    userProfile
+    userProfile,
+    updateProfile
 };
