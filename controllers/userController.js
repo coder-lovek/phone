@@ -274,9 +274,9 @@ const loginUser = async (req, res) => {
         return res.status(200).json({
             success: true,
             msg: "Login success",
-            user:userData,
-            accessToken:accessToken,
-            tokenType:"Bearer"
+            user: userData,
+            accessToken: accessToken,
+            tokenType: "Bearer"
         });
 
     } catch (error) {
@@ -288,6 +288,24 @@ const loginUser = async (req, res) => {
 
 }
 
+const userProfile = async (req, res) => {
+    try {
+        const userData=req.user.user;
+        return res.status(200).json({
+            success:true,
+            msg:'user profile data',
+            data:userData
+        })
+
+    } catch (error) {
+        return res.status(400).json({
+            success: false,
+            msg: error.message,
+        });
+
+    }
+}
+
 module.exports = {
     userRegister,
     mailVerification,
@@ -296,5 +314,6 @@ module.exports = {
     resetPassword,
     updatePassword,
     resetSuccess,
-    loginUser
+    loginUser,
+    userProfile
 };

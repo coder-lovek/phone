@@ -32,9 +32,14 @@ const upload = multer({
 
 });
 
+const auth=require('../middleware/auth');
+
 router.post('/register', upload.single('image'),registerValidator, userController.userRegister)
 router.post('/send-mail-verification',sendMailVerificationValidator,userController.sendMailVerification)
 router.post('/forgot-password',passwordResetValidator,userController.forgotPassword)
 router.post('/login',loginValidator,userController.loginUser)
+//auth routes
+router.get('/profile',auth,userController.userProfile)
+
 
 module.exports = router
