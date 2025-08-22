@@ -5,7 +5,7 @@ const mailer = require('../helpers/mailer');
 const randomstring = require('randomstring');
 const PasswordReset = require('../models/passwordReset');
 const jwt = require('jsonwebtoken')
-
+const BlackList = require('../models/blackList')
 const path = require('path')
 
 const { deleteFile } = require('../helpers/deleteFile');
@@ -361,7 +361,7 @@ const updateProfile = async (req, res) => {
 const refreshToken = async (req, res) => {
     try {
         const userId = req.user.user._id;
-        const userData =await User.findOne({ _id: userId })
+        const userData = await User.findOne({ _id: userId })
 
         const accessToken = await generateAccessToken({ user: userData })
         const refreshToken = await generateRefreshToken({ user: userData })
@@ -369,14 +369,39 @@ const refreshToken = async (req, res) => {
         return res.status(200).json({
             success: true,
             msg: 'token refreshed',
-            accessToken:accessToken,
-            refreshToken:refreshToken
+            accessToken: accessToken,
+            refreshToken: refreshToken
         });
     } catch (error) {
         return res.status(400).json({
             success: false,
             msg: error.message,
         });
+    }
+}
+const logout = async (req, res) => {
+    try {
+        const token = req.body?.token || req.query?.token || req.headers["authorization"];
+        const bearer = token.split(' ');
+        const bearerToken = bearer[1];
+
+        const newBlackList=new BlackList({
+            token:bearerToken
+        })
+        await newBlackList.save()
+
+        return res.status(200).json({
+            success:true,
+            msg:"you are logged out"
+        })
+        
+        res.setHeader('Clear-Site-Data','cookies','storage')
+    } catch (error) {
+        return res.status(400).json({
+            success: false,
+            msg: error.message,
+        });
+
     }
 }
 module.exports = {
@@ -390,5 +415,6 @@ module.exports = {
     loginUser,
     userProfile,
     updateProfile,
-    refreshToken
+    refreshToken,
+    logout
 };

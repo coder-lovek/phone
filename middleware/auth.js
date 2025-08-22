@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-
+const BlackList = require("../models/blackList")
 const config = process.env;
 const verifytoken = async (req, res, next) => {
 
@@ -15,6 +15,16 @@ const verifytoken = async (req, res, next) => {
     try {
         const bearer = token.split(' ');
         const bearerToken = bearer[1];
+
+        const blacklistToken = BlackList.findOne({ token: bearerToken });
+
+        if (blacklistToken) {
+            return res.status(403).json({
+                success: false,
+                msg: 'the session has expired'
+            });
+        }
+
 
         const decodedData = jwt.verify(bearerToken, config.ACCESS_TOKEN_SECRET);
         req.user = decodedData;
