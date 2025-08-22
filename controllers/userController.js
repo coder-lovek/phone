@@ -6,9 +6,9 @@ const randomstring = require('randomstring');
 const PasswordReset = require('../models/passwordReset');
 const jwt = require('jsonwebtoken')
 
-const path=require('path')
+const path = require('path')
 
-const {deleteFile}=require('../helpers/deleteFile');
+const { deleteFile } = require('../helpers/deleteFile');
 
 
 const userRegister = async (req, res) => {
@@ -242,6 +242,10 @@ const generateAccessToken = async (user) => {
     const token = jwt.sign(user, process.env.ACCESS_TOKEN_SECRET, { expiresIn: "2h" })
     return token;
 }
+const generateRefreshToken = async (user) => {
+    const token = jwt.sign(user, process.env.ACCESS_TOKEN_SECRET, { expiresIn: "4h" })
+    return token;
+}
 
 const loginUser = async (req, res) => {
     try {
@@ -275,12 +279,15 @@ const loginUser = async (req, res) => {
                 msg: "please verify your account!",
             });
         }
+
         const accessToken = await generateAccessToken({ user: userData })
+        const refreshToken = await generateRefreshToken({ user: userData })
         return res.status(200).json({
             success: true,
             msg: "Login success",
             user: userData,
             accessToken: accessToken,
+            refreshToken: refreshToken,
             tokenType: "Bearer"
         });
 
@@ -325,22 +332,22 @@ const updateProfile = async (req, res) => {
             name,
             mobile
         }
-        const user_id= req.user.user._id;
+        const user_id = req.user.user._id;
         if (req.file !== undefined) {
             data.image = 'images/' + req.file.filename;
-            const oldUser=  await User.findOne({_id:user_id})
+            const oldUser = await User.findOne({ _id: user_id })
 
-            const oldFilePath=path.join(__dirname,'../public/'+oldUser.image);
+            const oldFilePath = path.join(__dirname, '../public/' + oldUser.image);
 
             deleteFile(oldFilePath)
         }
-        const userData = await User.findByIdAndUpdate({ _id:user_id}, {
+        const userData = await User.findByIdAndUpdate({ _id: user_id }, {
             $set: data
-        },{new:true})
+        }, { new: true })
         return res.status(400).json({
             success: true,
             msg: 'User updated success',
-            user:userData
+            user: userData
         });
 
     } catch (error) {
@@ -351,7 +358,27 @@ const updateProfile = async (req, res) => {
 
     }
 }
+const refreshToken = async (req, res) => {
+    try {
+        const userId = req.user.user._id;
+        const userData =await User.findOne({ _id: userId })
 
+        const accessToken = await generateAccessToken({ user: userData })
+        const refreshToken = await generateRefreshToken({ user: userData })
+
+        return res.status(200).json({
+            success: true,
+            msg: 'token refreshed',
+            accessToken:accessToken,
+            refreshToken:refreshToken
+        });
+    } catch (error) {
+        return res.status(400).json({
+            success: false,
+            msg: error.message,
+        });
+    }
+}
 module.exports = {
     userRegister,
     mailVerification,
@@ -362,5 +389,6 @@ module.exports = {
     resetSuccess,
     loginUser,
     userProfile,
-    updateProfile
+    updateProfile,
+    refreshToken
 };
