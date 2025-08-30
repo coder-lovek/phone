@@ -43,4 +43,5 @@ router.get('/profile',auth,userController.userProfile)
 router.post('/update-profile',auth, upload.single('image'),updateProfileValidator,userController.updateProfile)
 router.get('/refresh-token',auth,userController.refreshToken)
 router.get('/logout',auth,userController.logout)
+router.get('/all-users',auth,userController.getAllUsers)
 module.exports = router

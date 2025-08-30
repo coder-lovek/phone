@@ -404,6 +404,23 @@ const logout = async (req, res) => {
 
     }
 }
+const getAllUsers = async (req, res) => {
+  try {
+    const userId = req.user.user._id;
+    const users = await User.find({ _id: { $ne: userId } });
+    return res.status(200).json({
+      success: true,
+      msg: "all users",
+      data: users,
+    });
+  } catch (error) {
+    return res.status(400).json({
+      success: false,
+      msg: error.message,
+    });
+  }
+};
+
 module.exports = {
     userRegister,
     mailVerification,
@@ -416,5 +433,6 @@ module.exports = {
     userProfile,
     updateProfile,
     refreshToken,
-    logout
+    logout,
+    getAllUsers
 };
