@@ -6,7 +6,7 @@ const SocketServer = async (socket, io) => {
         socket.join(user.id)
         const existingUser = onlineUsers.find((u) => u.userId === user.id)
         if (existingUser) {
-            existingUser.socketId=socket.id
+            existingUser.socketId = socket.id
 
         } else {
             onlineUsers.push({
@@ -16,7 +16,15 @@ const SocketServer = async (socket, io) => {
             })
         }
 
-        console.log(onlineUsers)
+        // console.log(onlineUsers)
+        io.emit("get-online-users", onlineUsers);
+
+    })
+    socket.on("disconnect", () => {
+        // console.log("before disconnect", onlineUsers);
+        onlineUsers = onlineUsers.filter((user) => user.socketId !== socket.id);
+        io.emit("get-online-users", onlineUsers);
+
     })
 }
 
