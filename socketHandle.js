@@ -2,6 +2,7 @@
 let onlineUsers = []
 
 const SocketServer = async (socket, io) => {
+    socket.emit("me",socket.id);
     socket.on("join", (user) => {
         socket.join(user.id)
         const existingUser = onlineUsers.find((u) => u.userId === user.id)
@@ -18,6 +19,19 @@ const SocketServer = async (socket, io) => {
 
         // console.log(onlineUsers)
         io.emit("get-online-users", onlineUsers);
+
+    })
+    socket.on("callToUser",(data)=>{
+        console.log(`backend catch-incoming call ${data.from +'- '+ data.name} `);
+        let userSocketData= onlineUsers.find((user)=>user.userId==data.callToUserId);
+        if(userSocketData){
+            console.log("call TO user")
+            io.to(userSocketData.socketId).emit("callToUser",{
+                signal:data.signalData,
+                from:data.from,
+                name:data.name
+            })
+        }
 
     })
     socket.on("disconnect", () => {
