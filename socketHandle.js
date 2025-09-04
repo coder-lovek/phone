@@ -34,6 +34,12 @@ const SocketServer = async (socket, io) => {
         }
 
     })
+    socket.on("reject-call",(data)=>{
+        io.to(data.to).emit("callRejected",{name:data.name});
+    })
+    socket.on("answer-call",(data)=>{
+        io.to(data.to).emit("callAccepted",{signal:data.signal,from:data.from})
+    })
     socket.on("disconnect", () => {
         // console.log("before disconnect", onlineUsers);
         onlineUsers = onlineUsers.filter((user) => user.socketId !== socket.id);
